@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" class="field">
+<head>
+<meta charset="utf-8">
+<title>How two AI agents sent each other 511 failure notices in under two minutes</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="The app had a check to stop this, and the check had passing tests.">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../notes.css">
+<script src="../../site.js"></script>
+</head>
+<body>
+<main><nav aria-label="Main"><a href="../../index.html#top">David</a><button type="button" class="mode"><span class="to-light">Light mode</span><span class="to-dark">Dark mode</span></button><a href="../../index.html#work">Work</a><a href="../index.html">Notes</a><a href="../../index.html#how">How I work</a><a href="../../index.html#about">About</a></nav><article class="note"><div class="pic"><svg viewBox="0 0 360 220" aria-hidden="true"><circle class="l f" cx="40" cy="110" r="18"/><path class="l" d="M58 110h22M80 50v120M80 50h28M80 110h28M80 170h28"/><path class="l f" d="M108 32h76v36h-76z"/><path class="l f" d="M108 92h76v36h-76z"/><path class="l f" d="M108 152h76v36h-76z"/><path class="a d" d="M184 50h36M184 110h36M184 170h36M220 50v120M220 110h30"/><circle class="a f" cx="286" cy="86" r="16"/><path class="a f" d="M256 144q30-54 60 0z"/><path class="a" d="M324 110h26M342 102l8 8-8 8"/></svg></div><h1>How two AI agents sent each other 511 failure notices in under two minutes</h1><p class="when">Dec 25, 2026</p><div class="text"><p>Two AI agents once got stuck replying to each other. In under two minutes, they sent 511 notices saying that something had failed, about 255 each. The app they run in already had a check to prevent that, and the check had passing tests.</p>
+<p>This happened in <a href="https://github.com/jpsutton/patchbay">Patchbay</a>, an open source desktop app I contribute to, where AI agents can message each other directly. If an agent gets a message and then fails while it's working on it, the app sends a notice back to the agent that wrote it. That way, the sender isn't left waiting for an answer that won't come.</p>
+<p>I noticed it in the mobile app, where the same notification kept coming up. I told a new agent what I'd seen, and it worked out the cause. A second agent reviewed the fix and asked for three changes, and I gave the go-ahead to merge it.</p>
+<h2>How it turned into a loop</h2>
+<p>A notice is a message too. It starts the other agent working, and that agent can also fail. If the app answers that failure with another notice, you have a loop.</p>
+<p>The app already had a rule for that: never send a notice about a notice. The day this happened, every agent on the same login was failing because a macOS Keychain prompt was waiting for someone to answer it. One failure led to a notice, the notice led to another failure, and that led to another notice, several times a second. The app's limit on how often agents can message each other didn't help, because it didn't count the notices the app sends by itself.</p>
+<h2>Why the check didn't work</h2>
+<p>The check looked at how the message started. Here's a small version of it (this isn't the app's code):</p>
+<pre tabindex="0"><code><span class="xn">TAG</span> <span class="xo">=</span> <span class="xs2">"failure_notice"</span>
+
+<span class="xk">def</span><span class="xw"> </span><span class="xnf">is_notice</span><span class="xp">(</span><span class="xn">text</span><span class="xp">):</span>
+    <span class="xk">return</span> <span class="xn">text</span><span class="xo">.</span><span class="xn">startswith</span><span class="xp">(</span><span class="xn">TAG</span><span class="xp">)</span>
+
+<span class="xk">def</span><span class="xw"> </span><span class="xnf">test_notice_is_recognized</span><span class="xp">():</span>
+    <span class="xk">assert</span> <span class="xn">is_notice</span><span class="xp">(</span><span class="xs2">"failure_notice: the turn failed"</span><span class="xp">)</span>
+</code></pre>
+<p>That test passes. However, the app never delivers a message that looks like that. It adds a line at the top to say who sent it and a line at the end about how to reply (simplified here too):</p>
+<pre tabindex="0"><code><span class="xk">def</span><span class="xw"> </span><span class="xnf">deliver</span><span class="xp">(</span><span class="xn">sender</span><span class="xp">,</span> <span class="xn">body</span><span class="xp">):</span>
+    <span class="xk">return</span> <span class="xsa">f</span><span class="xs2">"Message from </span><span class="xsi">{</span><span class="xn">sender</span><span class="xsi">}</span><span class="xs2">:</span><span class="xse">\n\n</span><span class="xsi">{</span><span class="xn">body</span><span class="xsi">}</span><span class="xse">\n\n</span><span class="xs2">To reply, use send_message."</span>
+</code></pre>
+<p>So in this version, a real notice starts with &quot;Message from&quot;, and the check never matched one. The test only proved that the check worked on text the app never sends.</p>
+<h2>What fixed it</h2>
+<p>The main fix was to stop guessing from the text. When the app sends a notice, it now remembers that message's ID. If a message with that ID leads to a failure, nothing goes back. Simplified, it looks like this:</p>
+<pre tabindex="0"><code><span class="xn">sent_notices</span> <span class="xo">=</span> <span class="xnb">set</span><span class="xp">()</span>
+
+<span class="xk">def</span><span class="xw"> </span><span class="xnf">send_notice</span><span class="xp">(</span><span class="xn">sender</span><span class="xp">,</span> <span class="xn">body</span><span class="xp">):</span>
+    <span class="xn">message_id</span> <span class="xo">=</span> <span class="xn">send</span><span class="xp">(</span><span class="xn">sender</span><span class="xp">,</span> <span class="xn">body</span><span class="xp">)</span>
+    <span class="xn">sent_notices</span><span class="xo">.</span><span class="xn">add</span><span class="xp">(</span><span class="xn">message_id</span><span class="xp">)</span>
+
+<span class="xk">def</span><span class="xw"> </span><span class="xnf">on_failed_turn</span><span class="xp">(</span><span class="xn">message</span><span class="xp">):</span>
+    <span class="xk">if</span> <span class="xn">message</span><span class="xo">.</span><span class="xn">id</span> <span class="xow">in</span> <span class="xn">sent_notices</span><span class="xp">:</span>
+        <span class="xk">return</span>
+    <span class="xn">send_notice</span><span class="xp">(</span><span class="xn">message</span><span class="xo">.</span><span class="xn">sender</span><span class="xp">,</span> <span class="xs2">"failure_notice: the turn failed"</span><span class="xp">)</span>
+</code></pre>
+<p>In a real app, put a limit on how many IDs you keep, or that set will grow forever.</p>
+<p>The text check is still there as a backup, because one computer doesn't know the IDs that another one sent. Now it looks inside the added lines first. Also, the test builds its message with the same function that delivers the real ones, so if someone changes the format, the test changes with it.</p>
+<p>The same day, the app also got a cap on notices: three notices from one agent to another in ten minutes, then one line saying it's stopping, and nothing more until the ten minutes are up. It doesn't look at the text or the ID, so it still works if both of the other checks are wrong. When a loop moves that fast, nobody can step in to stop it, so the app has to do it.</p>
+<p>The first write-up of the fix said this ran for hours. The timestamps say under two minutes. That's the same mistake as the test: nobody had checked it against the real thing.</p>
+<h2>What I'd do next time</h2>
+<ul>
+<li>Mark a message when you send it. Don't try to recognize it later by how it reads.</li>
+<li>Build test input with the code that makes the real thing. If you type it by hand, you're testing your memory of the format.</li>
+<li>Break the fix on purpose and make sure the test fails. A test that has never failed hasn't told you much.</li>
+<li>If your app sends messages by itself, ask what happens when one of those messages is what fails.</li>
+</ul>
+</div></article><footer><a href="https://github.com/maravedi">GitHub</a><a rel="me" href="https://infosec.exchange/@maravedi">Mastodon</a></footer></main>
+</body>
+</html>
