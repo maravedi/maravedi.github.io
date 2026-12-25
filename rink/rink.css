@@ -26,11 +26,13 @@ html.rink{color-scheme:light}
 .rink footer{text-align:center;margin:26px auto 0;width:250px;height:110px;padding-top:46px;background:#cfe6fb;border:4px solid #c8102e;border-bottom:0;border-radius:125px 125px 0 0}
 .rink footer a{display:inline-block;padding:9px 10px;text-decoration:none}
 .rink .egg{color:#c8102e;font-weight:700}
-/* the way out */
+/* the way out. On narrow screens the page ends above the puck, so it never sits on the last line */
+html.rink{scroll-padding-bottom:104px}
+.rink body{padding-bottom:104px}
 .rink .puck{display:flex;align-items:center;justify-content:center;text-align:center;position:fixed;z-index:9;right:14px;bottom:18px;width:112px;height:76px;padding:0 10px 10px;border:0;border-radius:50%/42%;background:#15181d;box-shadow:inset 0 -13px 0 #000,0 0 0 3px #fff;color:#fff;font:800 20px/1 "Sofia XC",Impact,sans-serif;cursor:pointer}
 .rink .puck:focus-visible{outline:4px solid #1d56c4;outline-offset:5px}
 @media(prefers-reduced-motion:no-preference){.rink .puck.new{animation:puck .7s cubic-bezier(.15,.7,.3,1)}@keyframes puck{from{transform:translateX(-110vw)}}}
-@media print{.rink .puck{display:none}}
+@media print{.rink .puck{display:none}.rink body{padding-bottom:0}}
 /* notes: each one gets a face-off circle with its topic in it */
 .rink .notes,.rink .note{padding:0 22px 40px}
 .rink .notes h1,.rink .note h1{margin-left:-22px;margin-right:-22px;overflow-wrap:break-word}
@@ -76,5 +78,6 @@ html.rink{color-scheme:light}
 .rink .list .when{grid-column:3;grid-row:1;margin-top:8px;text-align:right}
 .rink .list .tag{width:140px;height:140px;font-size:27px;border-width:5px}
 .rink .note h1{font-size:96px}.rink .text{font-size:20px}
+html.rink{scroll-padding-bottom:0}.rink body{padding-bottom:0}
 .rink .puck{right:40px;bottom:34px;width:150px;height:96px;font-size:26px}
 }
