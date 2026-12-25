@@ -1,0 +1,80 @@
+/* Rink: the page is a sheet of ice, seen from above. Works on the same HTML as Field manual. */
+@font-face{font-family:"Sofia XC";src:url(sofia-xc.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+@font-face{font-family:Sofia;src:url(sofia.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+html.rink{color-scheme:light}
+.rink body{background:#123a86}
+.rink main{background:#fff;color:#0c1a33;font:400 18px/1.55 Sofia,"Segoe UI",sans-serif;margin:14px 10px;border:5px solid #f2c230;border-radius:64px;overflow:hidden}
+.rink a{color:#123a86;font-weight:700;text-underline-offset:4px;text-decoration-thickness:2px}
+.rink .mode,.rink .caps,.rink .pic,.rink .fig svg{display:none}
+.rink nav{display:block;text-align:center;margin:0 auto;width:310px;height:128px;padding-top:14px;font-size:17px;background:#cfe6fb;border:4px solid #c8102e;border-top:0;border-radius:0 0 155px 155px;line-height:1.2}
+.rink nav a{display:inline-block;padding:11px 6px;text-decoration:none}
+.rink h1,.rink h2,.rink h3{font-family:"Sofia XC",Impact,sans-serif;line-height:.95}
+.rink h1{font-weight:900;font-size:64px;margin:26px 0 18px;padding:34px 22px 0;border-top:4px solid #c8102e}
+.rink .intro{font-size:20px;padding:0 22px 36px}
+.rink h2{font-weight:900;font-size:43px}
+.rink h3{font-weight:800;font-size:27px;color:#c8102e;margin-bottom:4px}
+.rink #work{border-top:16px solid #1d56c4;padding:0 22px}
+.rink .proj{padding:40px 0 34px}
+.rink .fig{display:flex;align-items:center;justify-content:center;text-align:center;position:relative;width:212px;height:212px;margin:0 auto 26px;border:5px solid #c8102e;border-radius:50%;font:800 31px/1 "Sofia XC",Impact,sans-serif;color:#c8102e;padding:26px}
+.rink .fig:before,.rink .fig:after{position:absolute;top:50%;width:18px;height:46px;margin-top:-23px;border-top:5px solid #c8102e;border-bottom:5px solid #c8102e;content:""}
+.rink .fig:before{right:100%}.rink .fig:after{left:100%}
+.rink .lead p{margin-top:12px}.rink .part{margin-top:22px}
+.rink .how,.rink .about{padding:40px 22px}
+.rink .how{border-top:16px dashed #c8102e}.rink .about{border-top:16px solid #1d56c4}
+.rink .how li{margin-top:24px}.rink .about p{margin-top:16px;font-size:19px}
+.rink .about,.rink .notes,.rink .note{border-bottom:4px solid #c8102e}
+.rink footer{text-align:center;margin:26px auto 0;width:250px;height:110px;padding-top:46px;background:#cfe6fb;border:4px solid #c8102e;border-bottom:0;border-radius:125px 125px 0 0}
+.rink footer a{display:inline-block;padding:9px 10px;text-decoration:none}
+.rink .egg{color:#c8102e;font-weight:700}
+/* the way out */
+.rink .puck{display:flex;align-items:center;justify-content:center;text-align:center;position:fixed;z-index:9;right:14px;bottom:18px;width:112px;height:76px;padding:0 10px 10px;border:0;border-radius:50%/42%;background:#15181d;box-shadow:inset 0 -13px 0 #000,0 0 0 3px #fff;color:#fff;font:800 20px/1 "Sofia XC",Impact,sans-serif;cursor:pointer}
+.rink .puck:focus-visible{outline:4px solid #1d56c4;outline-offset:5px}
+@media(prefers-reduced-motion:no-preference){.rink .puck.new{animation:puck .7s cubic-bezier(.15,.7,.3,1)}@keyframes puck{from{transform:translateX(-110vw)}}}
+@media print{.rink .puck{display:none}}
+/* notes: each one gets a face-off circle with its topic in it */
+.rink .notes,.rink .note{padding:0 22px 40px}
+.rink .notes h1,.rink .note h1{margin-left:-22px;margin-right:-22px;overflow-wrap:break-word}
+.rink .notes .intro{padding-left:0;padding-right:0}
+.rink .notes h2{margin:0 0 10px}.rink .list+h2{margin-top:36px}
+.rink .list li{border-top:4px solid #1d56c4}
+.rink .list a{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 18px;padding:18px 0 20px;text-decoration:none}
+.rink .list strong{grid-column:2;font:800 29px/1 "Sofia XC",Impact,sans-serif}
+.rink .list .sum{grid-column:2;color:#0c1a33;font-weight:400;font-size:16px;line-height:1.4;margin-top:6px}
+.rink .list .when{grid-column:2;margin-top:6px}
+.rink .list .tag{grid-column:1;grid-row:1/4;align-self:start;display:flex;align-items:center;justify-content:center;text-align:center;width:92px;height:92px;border:4px solid #c8102e;border-radius:50%;color:#c8102e;font:800 19px/1 "Sofia XC",Impact,sans-serif}
+.rink .when{color:#44506a;font-size:15px;font-weight:400}
+.rink .note h1{font-size:50px}
+.rink .text{margin-top:22px;max-width:760px}
+.rink .text p,.rink .text ul,.rink .text ol,.rink .text blockquote{margin:0 0 16px}
+.rink .text ul{list-style:disc;padding-left:22px}.rink .text ol{padding-left:22px}.rink .text li p{margin:0}
+.rink .text h2{font-size:34px;margin:28px 0 10px}
+.rink .text blockquote{padding-left:18px;border-left:4px solid #1d56c4}
+.rink .text img{display:block;background:#fff;max-width:100%;height:auto}
+.rink code{font:.86em/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"Roboto Mono",monospace;overflow-wrap:anywhere}
+.rink .text :not(pre)>code{background:#e2effc;padding:2px 5px}
+.rink .note pre{margin:0 -22px 22px;padding:16px 22px;background:#e2effc;overflow-x:auto}
+.rink .note pre code{font-size:14px;line-height:1.6;white-space:pre;overflow-wrap:normal}
+.rink .xk,.rink .xkc,.rink .xkd,.rink .xkr,.rink .xow{color:#b00d27}.rink .xnb,.rink .xnf,.rink .xnt{color:#123a86}.rink .xs,.rink .xs1,.rink .xs2,.rink .xsb,.rink .xsx{color:#1c5f50}.rink .xc,.rink .xc1,.rink .xcm{color:#44506a}
+@media(min-width:900px){
+.rink main{border-width:8px;border-radius:170px;max-width:1320px;margin:28px auto;width:calc(100% - 56px)}
+.rink nav{width:520px;height:190px;border-radius:0 0 260px 260px;padding-top:30px;font-size:20px}.rink nav a{padding:10px 14px}
+.rink h1{font-size:136px;margin-bottom:24px;padding:52px 90px 0}
+.rink .intro{font-size:24px;max-width:900px;padding:0 90px 64px}
+.rink h2{font-size:68px}.rink h3{font-size:33px}
+.rink #work{padding:0 90px}
+.rink .proj{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0 70px;padding:64px 0}
+.rink .fig{width:310px;height:310px;font-size:47px;padding:44px;margin:0 0 0 18px;grid-column:1;grid-row:1/3;border-width:7px;align-self:start}
+.rink .lead{grid-column:2;grid-row:1}.rink .parts{grid-column:2;grid-row:2}
+.rink .part{max-width:680px}
+.rink .how,.rink .about{padding:64px 90px}
+.rink .how ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 70px;margin-top:30px}.rink .how li{margin:0}
+.rink .about p{font-size:22px;max-width:860px}
+.rink footer{width:420px;height:170px;border-radius:210px 210px 0 0;padding-top:84px;font-size:20px}
+.rink .notes,.rink .note{padding:0 90px 56px}.rink .notes h1,.rink .note h1{margin-left:-90px;margin-right:-90px}
+.rink .list a{grid-template-columns:140px minmax(0,1fr) 190px;gap:0 36px;padding:26px 0;align-items:start}
+.rink .list strong{font-size:44px}.rink .list .sum{font-size:19px;max-width:640px}
+.rink .list .when{grid-column:3;grid-row:1;margin-top:8px;text-align:right}
+.rink .list .tag{width:140px;height:140px;font-size:27px;border-width:5px}
+.rink .note h1{font-size:96px}.rink .text{font-size:20px}
+.rink .puck{right:40px;bottom:34px;width:150px;height:96px;font-size:26px}
+}

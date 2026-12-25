@@ -1,0 +1,55 @@
+/* Notes in the Field manual look. Colors come from style.css. */
+.field .notes{padding:0 0 44px}
+.field .notes h1,.field .note h1{overflow-wrap:break-word}
+.field .notes h2{font-weight:500;font-stretch:80%;font-size:26px;margin:44px 0 14px}
+.field .notes .list{margin-top:32px}.field .notes h2+.list{margin-top:0}
+.field .when{color:var(--quiet);font-size:15px}
+.field .list a{text-decoration:none}.field .list strong{display:block;font-weight:500;font-stretch:80%;font-size:25px;line-height:1.15}
+.field .list a:hover strong{color:var(--accent-text)}
+.field .note{padding-bottom:44px;border-bottom:1px solid var(--line)}
+.field .note h1{font-size:42px;margin:32px 0 12px}
+.field .text{margin-top:28px;max-width:680px}
+.field .text p,.field .text ul,.field .text blockquote{margin:0 0 18px}
+.field .text ul,.field .text ol{padding-left:22px;list-style:disc}.field .text ol{list-style:decimal}.field .text li{margin-bottom:6px}.field .text li p{margin:0}
+.field .text h2{font-size:27px;margin:34px 0 12px}.field .text h3,.field .text h4{margin:28px 0 10px;font-size:20px}
+.field .text blockquote{padding:2px 0 2px 20px;border-left:1px solid var(--line);color:var(--soft)}
+.field .text img{display:block;background:#fff;max-width:100%;height:auto;margin:6px 0}
+.field code{font:.86em/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"Roboto Mono",monospace;overflow-wrap:anywhere}
+.field .text :not(pre)>code{background:var(--plate);padding:2px 5px}
+.field .note pre{margin:0 -20px 24px;line-height:1.6;padding:18px 20px;background:var(--plate);overflow-x:auto}
+.field .note pre code{font-size:14px;line-height:1.6;overflow-wrap:normal;white-space:pre}
+.field .note pre:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.field .xk,.field .xkc,.field .xkd,.field .xkr,.field .xow{color:var(--accent-text)}.field .xnb,.field .xnf,.field .xnt{color:var(--code-name)}.field .xnv,.field .xnx{color:var(--ink)}.field .xs,.field .xs1,.field .xs2,.field .xsb,.field .xsx,.field .xse{color:var(--code-text)}.field .xc,.field .xc1,.field .xcm{color:var(--quiet)}.field .xkt{color:var(--code-name)}
+/* the list: a sheet of cells, with or without a drawing */
+.field .list.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-left:-20px;margin-right:-20px;border-top:1px solid var(--line)}
+.field .list.topics li{border-bottom:1px solid var(--line);border-right:1px solid var(--line);margin-right:-1px}
+.field .list.topics a{display:flex;flex-direction:column;height:100%;padding:12px 14px 16px}
+.field .list.topics strong{font-size:19px;line-height:1.2;margin:4px 0 8px}
+.field .list.topics .when{margin-top:auto;font-size:14px;line-height:1.35}
+.field .list.topics .pic+strong+.sum{display:none}
+.field .list.topics .words strong{font-weight:300;font-stretch:75%;font-size:29px;line-height:1.06;margin:4px 0 10px}
+.field .list.topics .words .sum{font-size:15px;line-height:1.4;margin-bottom:14px}
+.field .list .tag{color:var(--quiet);font-size:14px;line-height:1.35}
+.field .list .none{display:none}
+.field .list.topics li:nth-child(odd) a{padding-left:20px}
+.field .list.topics li:only-child{grid-column:span 2}
+@media(max-width:899px){.field .list.topics li:last-child:nth-child(odd){grid-column:span 2}}
+/* topic drawings: every color and line weight comes from the look */
+.field .pic svg{width:100%;height:auto;overflow:visible}
+.field .pic .l,.field .pic .a{fill:none;stroke:var(--ink);stroke-width:var(--draw);vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.field .pic .f{fill:var(--plate)}.field .pic .a{stroke:var(--accent)}.field .pic .d{stroke-dasharray:5 6}
+.field .note>.pic{margin:0 -20px;padding:16px 20px;background:var(--plate)}.field .note>.pic svg{max-width:440px;margin:0 auto}
+.field .note>.pic .f{fill:var(--bg)}
+@media(min-width:900px){
+.field .note h1{font-size:68px;margin:64px 0 18px}
+.field .notes h1{margin:64px 0 20px}.field .notes .intro{margin-bottom:0}
+.field .notes h2{font-size:34px;margin-top:64px}
+.field .text{font-size:18px}
+.field .note pre{margin-left:0;margin-right:0;padding:24px 28px}
+.field .list.topics{margin:0 -56px;grid-template-columns:repeat(4,minmax(0,1fr))}.field .notes .list.topics{margin-top:40px}.field .notes h2+.list.topics{margin-top:0}
+.field .list.topics li:only-child{grid-column:span 4}
+.field .list.topics li:nth-child(n) a{padding:22px 28px 26px}.field .list.topics li:nth-child(4n+1) a{padding-left:56px}.field .list.topics strong{font-size:24px}
+.field .list.topics .words strong{font-size:42px}.field .list.topics .words .sum{font-size:18px}
+.field .note>.pic{margin:0 -56px;padding:32px 56px}.field .note>.pic svg{max-width:520px}
+.field .note h1,.field .note .when,.field .note .text{max-width:760px;margin-left:auto;margin-right:auto}
+}

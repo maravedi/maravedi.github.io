@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" class="field">
+<head>
+<meta charset="utf-8">
+<title>Custom Alternatives to Measure-Object</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Read on to see a few alternatives to .Count and Measure-Object.">
+<link rel="stylesheet" href="../../../../../../style.css"><link rel="stylesheet" href="../../../../../../notes.css">
+<script src="../../../../../../site.js"></script>
+</head>
+<body>
+<main><nav aria-label="Main"><a href="../../../../../../index.html#top">David</a><button type="button" class="mode"><span class="to-light">Light mode</span><span class="to-dark">Dark mode</span></button><a href="../../../../../../index.html#work">Work</a><a href="../../../../../../notes/index.html">Notes</a><a href="../../../../../../index.html#how">How I work</a><a href="../../../../../../index.html#about">About</a></nav><article class="note"><div class="pic"><svg viewBox="0 0 360 220" aria-hidden="true"><path class="l" d="M12 84h200M12 136h200"/><path class="l f" d="M26 96h28v28h-28z"/><path class="l f" d="M74 96h28v28h-28z"/><path class="l f" d="M122 96h28v28h-28z"/><path class="l f" d="M170 96h28v28h-28z"/><path class="l f" d="M212 52h56v116h-56z"/><path class="l" d="M230 78v64M240 78v64M250 78v64"/><path class="a" d="M268 110h32M292 102l8 8-8 8"/><path class="a" d="M308 86v48M318 86v48M328 86v48M338 86v48M302 128l42-36"/></svg></div><h1>Custom Alternatives to Measure-Object</h1><p class="when">Sep 19, 2018. An older note, lightly corrected.</p><div class="text"><p>PowerShell provides a built-in method for most objects to count the number of items in that object. Also, PowerShell comes with the Measure-Object commandlet. But, what if those don't quite suit your needs and you want to be able to pipe an object to a single function to do the work for you? Read on to see a few alternatives to .Count and Measure-Object.</p>
+<pre tabindex="0"><code><span class="xk">filter</span> <span class="xn">Count</span> <span class="xp">{</span>
+  <span class="xk">Begin</span> <span class="xp">{</span> <span class="xnv">$Count</span> <span class="xp">=</span> <span class="xn">0</span> <span class="xp">}</span>
+  <span class="xk">Process</span> <span class="xp">{</span> <span class="xnv">$Count</span><span class="xp">++</span> <span class="xp">}</span>
+  <span class="xk">End</span> <span class="xp">{</span> <span class="xk">Return</span> <span class="xnv">$Count</span> <span class="xp">}</span>
+<span class="xp">}</span>
+</code></pre>
+<pre tabindex="0"><code><span class="xk">filter</span> <span class="xn">Length</span> <span class="xp">{</span>
+  <span class="xk">Return</span> <span class="xp">(</span><span class="xno">[String]</span><span class="xnv">$_</span><span class="xp">).</span><span class="xn">Length</span>
+<span class="xp">}</span>
+</code></pre>
+<pre tabindex="0"><code><span class="xk">filter</span> <span class="xn">Average</span> <span class="xp">{</span>
+  <span class="xk">Begin</span> <span class="xp">{</span>
+    <span class="xnv">$Average</span> <span class="xp">=</span> <span class="xnv">$Null</span>
+    <span class="xnv">$Count</span> <span class="xp">=</span> <span class="xn">0</span>
+  <span class="xp">}</span>
+  <span class="xk">Process</span> <span class="xp">{</span>
+    <span class="xnv">$Average</span> <span class="xp">+=</span> <span class="xnv">$_</span>
+    <span class="xnv">$Count</span><span class="xp">++</span>
+  <span class="xp">}</span>
+  <span class="xk">End</span><span class="xp">{</span>
+    <span class="xk">Return</span> <span class="xp">(</span><span class="xnv">$Average</span><span class="xp">/</span><span class="xnv">$Count</span><span class="xp">)</span>
+  <span class="xp">}</span>
+<span class="xp">}</span>
+</code></pre>
+</div></article><footer><a href="https://github.com/maravedi">GitHub</a><a rel="me" href="https://infosec.exchange/@maravedi">Mastodon</a></footer></main>
+</body>
+</html>

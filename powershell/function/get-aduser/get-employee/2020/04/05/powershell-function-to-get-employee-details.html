@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" class="field">
+<head>
+<meta charset="utf-8">
+<title>PowerShell Function to Get Employee Details</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="If you know which properties you want on a regular basis, consider adding this function (or similar) to your PowerShell profile.">
+<link rel="stylesheet" href="../../../../../../../style.css"><link rel="stylesheet" href="../../../../../../../notes.css">
+<script src="../../../../../../../site.js"></script>
+</head>
+<body>
+<main><nav aria-label="Main"><a href="../../../../../../../index.html#top">David</a><button type="button" class="mode"><span class="to-light">Light mode</span><span class="to-dark">Dark mode</span></button><a href="../../../../../../../index.html#work">Work</a><a href="../../../../../../../notes/index.html">Notes</a><a href="../../../../../../../index.html#how">How I work</a><a href="../../../../../../../index.html#about">About</a></nav><article class="note"><div class="pic"><svg viewBox="0 0 360 220" aria-hidden="true"><path class="l f" d="M24 40h152v144h-152z"/><circle class="l f" cx="54" cy="74" r="14"/><path class="l" d="M32 104q22-20 44 0M92 80h48M40 122h120M40 154h120"/><path class="a" d="M92 64h68M40 138h120M40 170h80"/><path class="a d" d="M184 64h42M184 112h42M184 160h42"/><path class="l f" d="M234 48h102v32h-102z"/><path class="l f" d="M234 96h102v32h-102z"/><path class="l f" d="M234 144h102v32h-102z"/><path class="a" d="M246 64h70M246 112h54M246 160h62"/></svg></div><h1>PowerShell Function to Get Employee Details</h1><p class="when">Apr 4, 2020. An older note, kept as written.</p><div class="text"><p>The <code>ActiveDirectory</code> module comes with the <code>Get-ADUser</code> commandlet that provides useful information about a user, but the default output does not include some of the properties that I find most useful. Therefore, it requires the returned User object to be piped to <code>Select-Object</code> with the desired properties specified like so: <code>Get-ADUser john.doe | Select-Object Department, Title, LockedOut</code>. If you know which properties you want on a regular basis, consider adding this function (or similar) to your PowerShell profile.</p>
+<p>This function specifies the properties I tend to look for with an AD user in order to add context:</p>
+<ul>
+<li>Department</li>
+<li>Title</li>
+<li>Manager</li>
+<li>Office</li>
+<li>LockedOut</li>
+<li>officePhone</li>
+<li>telephoneNumber</li>
+</ul>
+<pre tabindex="0"><code><span class="xk">function</span> <span class="xnb">Get-Employee</span> <span class="xp">{</span>
+  <span class="xk">param</span><span class="xp">(</span>
+    <span class="xno">[String]</span><span class="xnv">$Username</span><span class="xp">,</span>
+    <span class="xno">[String]</span><span class="xnv">$ProxyAddressesFilter</span>
+    <span class="xp">)</span>
+
+  <span class="xk">If</span><span class="xp">(</span><span class="xnv">$Username</span><span class="xp">)</span> <span class="xp">{</span>
+    <span class="xnb">Get-ADUser</span> <span class="xn">-Identity</span> <span class="xnv">$Username</span> <span class="xn">-Properties</span> <span class="xn">Department</span><span class="xp">,</span> <span class="xn">Title</span><span class="xp">,</span> <span class="xn">Manager</span><span class="xp">,</span> <span class="xn">Office</span><span class="xp">,</span> <span class="xn">LockedOut</span><span class="xp">,</span> <span class="xn">officePhone</span><span class="xp">,</span> <span class="xn">telephoneNumber</span>
+  <span class="xp">}</span> <span class="xk">Else</span> <span class="xp">{</span>
+    <span class="xnb">Get-ADUser</span> <span class="xn">-Filter</span> <span class="xs2">"proxyAddresses -like </span><span class="xse">`"</span><span class="xs2">*</span><span class="xp">$(</span><span class="xnv">$ProxyAddressesFilter</span><span class="xp">)</span><span class="xs2">*</span><span class="xse">`"</span><span class="xs2">"</span> <span class="xn">-Properties</span> <span class="xn">Department</span><span class="xp">,</span> <span class="xn">Title</span><span class="xp">,</span> <span class="xn">Manager</span><span class="xp">,</span> <span class="xn">Office</span><span class="xp">,</span> <span class="xn">LockedOut</span><span class="xp">,</span> <span class="xn">officePhone</span><span class="xp">,</span> <span class="xn">telephoneNumber</span>
+  <span class="xp">}</span>
+<span class="xp">}</span>
+</code></pre>
+<p>Here are some examples of using this function:</p>
+<ul>
+<li>
+<p>Say that you know the user's username, then you can simply pass that as an argument like so:
+<code>Get-Employee john.doe</code></p>
+</li>
+<li>
+<p>Say that you don't know the user's username, but you know their lastname, you can filter for all users by email address (using the ProxyAddresses property in AD) like so:
+<code>Get-Employee -ProxyAddressesFilter &quot;doe&quot;</code></p>
+</li>
+</ul>
+</div></article><footer><a href="https://github.com/maravedi">GitHub</a><a rel="me" href="https://infosec.exchange/@maravedi">Mastodon</a></footer></main>
+</body>
+</html>

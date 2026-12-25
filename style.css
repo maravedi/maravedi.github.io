@@ -1,0 +1,70 @@
+@font-face{font-family:Saira;src:url(saira.woff2) format("woff2");font-weight:100 900;font-stretch:50% 125%;font-display:swap}
+/* The look: change colors and drawing line weight here and nowhere else. Dark first, then light (twice: from the device, and from the switch). */
+:root{--bg:#212427;--plate:#1a1c1f;--ink:#e9e6dc;--soft:#c6c4bb;--quiet:#a9a89f;--line:#63686c;--accent:#ff7a5c;--accent-text:#ff8d73;--code-name:#f3d9a4;--code-text:#a9d3c6;--draw:2px;--to-light:inline;--to-dark:none;color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-mode=dark]){--bg:#eceff1;--plate:#dde2e5;--ink:#212427;--soft:#43484c;--quiet:#565c61;--line:#959ca1;--accent:#d2401f;--accent-text:#ad330f;--code-name:#744700;--code-text:#1c5f50;--to-light:none;--to-dark:inline;color-scheme:light}}
+:root[data-mode=light]{--bg:#eceff1;--plate:#dde2e5;--ink:#212427;--soft:#43484c;--quiet:#565c61;--line:#959ca1;--accent:#d2401f;--accent-text:#ad330f;--code-name:#744700;--code-text:#1c5f50;--to-light:none;--to-dark:inline;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;overflow-x:clip}
+.field body{background:var(--bg)}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+svg{display:block}
+a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.wait body{visibility:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mode{display:none;font:inherit;color:inherit;background:none;cursor:pointer}
+.mode .to-light{display:var(--to-light)}.mode .to-dark{display:var(--to-dark)}
+.cap{display:none}.rink .cap{display:inline}
+.egg{display:inline;position:relative;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.egg::after{content:"";position:absolute;inset:-12px -8px}
+.mode:focus-visible,.egg:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+/* Field manual: dark, with a line drawing that shows how each idea works. */
+.field main{background:var(--bg);color:var(--ink);font:400 17px/1.6 Saira,"Segoe UI",sans-serif;padding:0 20px 32px}
+.field a{color:var(--ink);text-underline-offset:5px;text-decoration-color:var(--accent)}
+.field nav{display:flex;flex-wrap:wrap;gap:0 20px;padding:10px 0;border-bottom:1px solid var(--line)}
+.field nav a{padding:9px 0;text-decoration:none;font-weight:500}
+.field h1{font-weight:300;font-stretch:75%;font-size:49px;line-height:1.03;margin:36px 0 20px}
+.field .intro{font-size:19px;color:var(--soft)}
+.field svg{width:100%;height:auto;color:var(--ink)}
+.field .caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:32px -20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.field .caps li+li{border-left:1px solid var(--line)}
+.field .caps a{display:block;padding:10px 10px 14px;text-decoration:none;font-size:15px;line-height:1.25;font-weight:500}
+.field .proj{padding:44px 0 40px;border-bottom:1px solid var(--line)}
+.field .fig{margin:0 0 22px;padding:6px;background:var(--plate)}
+.field .fig svg{max-width:420px;margin:0 auto}
+.field h2{font-weight:500;font-stretch:80%;font-size:32px;line-height:1.1}
+.field .lead p{margin-top:12px;color:var(--soft)}
+.field h3{font-weight:600;font-stretch:85%;font-size:20px;line-height:1.3;color:var(--accent-text)}
+.field .part{margin-top:24px}
+.field .how,.field .about{padding:44px 0 40px;border-bottom:1px solid var(--line)}
+.field .how li{margin-top:24px}
+.field .about p{margin-top:16px;font-size:18px}
+.field footer{padding-top:14px}.field footer a{display:inline-block;padding:9px 24px 9px 0;font-weight:500}
+/* menu: on a phone the name and the switch share the first row */
+.field.js .mode{display:block;order:1;width:max-content;line-height:34px;min-height:36px;margin:4px 0;padding:0 12px;position:relative;border:1px solid var(--line);font-weight:500;font-size:15px}
+.field.js .mode::after{content:"";position:absolute;inset:-5px 0}
+.field.js .mode:hover{border-color:var(--ink)}
+.field.js nav a:first-child{margin-right:auto}.field.js nav a:not(:first-child){order:3}
+.field.js nav::after{content:"";order:2;flex-basis:100%}
+.field .egg{text-decoration:underline dotted var(--line);text-underline-offset:5px}.field .egg:hover{text-decoration-color:var(--accent)}
+/* home page drawings */
+.field .fp{fill:var(--plate)}.field .fi{fill:var(--ink)}.field .fa{fill:var(--accent)}.field .fb{fill:var(--bg)}.field .si{stroke:var(--ink)}.field .sa{stroke:var(--accent)}
+@media(min-width:900px){
+.field.js nav::after{display:none}.field.js nav a:first-child{margin-right:0}.field.js nav a:not(:first-child){order:0}.field.js .mode{order:4;margin-left:auto}
+.field main{padding:0 56px 40px}
+.field header{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 64px}
+.field nav{grid-column:1/3;grid-row:1}.field .caps{grid-column:1/3;grid-row:3}
+.field h1{font-size:92px;margin:72px 0 64px;grid-column:1;grid-row:2}
+.field .intro{grid-column:2;grid-row:2;align-self:end;font-size:22px;margin-bottom:74px}
+.field .caps{margin:0 -56px}.field .caps a{padding:20px 56px 24px;font-size:21px}
+.field .proj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:28px 64px;padding:72px 0}
+.field .fig{grid-column:1;grid-row:1/3;margin:0;padding:24px;align-self:start}.field .fig svg{max-width:560px}
+.field h2{font-size:46px}.field .lead p{font-size:19px}
+.field .part{margin:0 0 22px;max-width:620px}
+.field .lead{grid-column:2;grid-row:1}.field .parts{grid-column:2;grid-row:2}
+.field .proj:nth-child(even) .fig{grid-column:2}.field .proj:nth-child(even) .lead,.field .proj:nth-child(even) .parts{grid-column:1}
+.field .how,.field .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 64px;padding:72px 0}
+.field .how ul{display:grid;gap:26px}.field .how li{margin:0}
+.field .about p{font-size:21px;margin:0 0 18px}
+}
+

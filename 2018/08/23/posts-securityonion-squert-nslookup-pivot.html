@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" class="field">
+<head>
+<meta charset="utf-8">
+<title>Adding an nslookup Pivot to Squert</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What if you want to know what the hostnames are, though?">
+<link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../../notes.css">
+<script src="../../../site.js"></script>
+</head>
+<body>
+<main><nav aria-label="Main"><a href="../../../index.html#top">David</a><button type="button" class="mode"><span class="to-light">Light mode</span><span class="to-dark">Dark mode</span></button><a href="../../../index.html#work">Work</a><a href="../../../notes/index.html">Notes</a><a href="../../../index.html#how">How I work</a><a href="../../../index.html#about">About</a></nav><article class="note"><div class="pic"><svg viewBox="0 0 360 220" aria-hidden="true"><path class="l" d="M60 60L150 40L250 70L310 130L220 170L120 180L50 130ZM150 40L120 180M250 70L220 170M60 60L170 110"/><path class="a d" d="M50 130L170 110L250 70L310 130"/><circle class="l f" cx="60" cy="60" r="12"/><circle class="l f" cx="150" cy="40" r="12"/><circle class="l f" cx="120" cy="180" r="12"/><circle class="l f" cx="220" cy="170" r="12"/><circle class="a f" cx="50" cy="130" r="14"/><circle class="a f" cx="170" cy="110" r="14"/><circle class="a f" cx="250" cy="70" r="14"/><circle class="a f" cx="310" cy="130" r="14"/></svg></div><h1>Adding an nslookup Pivot to Squert</h1><p class="when">Aug 23, 2018. An older note, lightly corrected.</p><div class="text"><p>If you've ever used <a href="https://securityonion.net/">Security Onion</a>, you've undoubtedly used Squert. Squert is a web interface for managing events in Security Onion. Each event must have a source and a destination IP address, by nature. And this is how they are displayed in Squert, by IP address. What if you want to know what the hostnames are, though?</p>
+<p>For one-off situations, it's pretty easy to pop open a terminal and run nslookup on the IP address you're interested in. But wouldn't it be much easier to click on the IP address in Squert and then perform the lookup without having to take your hand off the mouse? Well, grab a hoodie and get ready to hack together a quick solution for just that.</p>
+<p>First, we have to figure out how to create a new pivot option in Squert. Thankfully, the instructions for this are provided in the Security Onion documentation:</p>
+<blockquote>
+<h2>Adding your own pivots</h2>
+<p>If you're running the latest version of Squert, you can also add your own pivots as follows:</p>
+<ul>
+<li>In the upper right corner of Squert, click the Filters button.</li>
+<li>Set the type to URL.</li>
+<li>Click the + button.</li>
+<li>Click your New entry.</li>
+<li>Fill out the alias, name, notes, and URL fields as applicable.</li>
+<li>Click the Update button.</li>
+<li>Close the Filters and URLs window.</li>
+<li>To test, drill into an event and click an IP address. A context menu will appear and display your new link. Click the new link and verify that it opens a new browser tab going to the site you specified and passing the IP address that you clicked on.</li>
+</ul>
+<p><em>Source: https://github.com/Security-Onion-Solutions/security-onion/wiki/Squert</em></p>
+</blockquote>
+<p>As the instructions above show, we need to create the filter using a URL. So that brings up the question: How can we get the hostname of an IP address using a URL? Good news, it's quite trivial to do using PHP. We're going to make a GET request to the server, and translate the IP address to its corresponding hostname on the backend. So, in the URL section of the filter, we need to add a GET parameter for the IP address in the URL like this: <code>https://so.contoso.com/nslookup.php?IP=${var}</code></p>
+<p>So here's what the filter looks like, with the actual code below. Make sure to replace &quot;so.contoso.com&quot; with the fully qualified domain name of your Security Onion server.</p>
+<h2>New Squert Filter</h2>
+<p><img loading="lazy" src="../../../notes/images/Squert_NsLookup_Filter.png" alt="New Squert Filter" /></p>
+<h2>JSON for New Squert Filter</h2>
+<pre tabindex="0"><code><span class="xp">{</span>
+<span class="xw">  </span><span class="xnt">"alias"</span><span class="xp">:</span><span class="xw"> </span><span class="xs2">"NSLookup"</span><span class="xp">,</span>
+<span class="xw">  </span><span class="xnt">"name"</span><span class="xp">:</span><span class="xw"> </span><span class="xs2">"NSLookup"</span><span class="xp">,</span>
+<span class="xw">  </span><span class="xnt">"notes"</span><span class="xp">:</span><span class="xw"> </span><span class="xs2">"None."</span><span class="xp">,</span>
+<span class="xw">  </span><span class="xnt">"url"</span><span class="xp">:</span><span class="xw"> </span><span class="xs2">"https://so.contoso.com/nslookup.php?IP=${var}"</span>
+<span class="xp">}</span>
+</code></pre>
+<p>For this solution, we're going to use PHP since that's part of the web stack that's being used by Security Onion anyway. So we need to create a new page for this filter to make the GET request to. To make things easy, we can just create a new PHP file in the web root that the Security Onion server serves up by default: <code>/var/www/so</code></p>
+<p>So, create a new file in <code>/var/www/so</code> named <code>nslookup.php</code>. Open it up with your favorite editor and add the code below to it:</p>
+<h2>PHP Code for nslookup through GET Request</h2>
+<pre tabindex="0"><code><span class="xcp">&lt;?php</span>
+  <span class="xk">if</span><span class="xp">(</span> <span class="xnb">filter_var</span><span class="xp">(</span><span class="xnv">$_GET</span><span class="xp">[</span><span class="xs2">"IP"</span><span class="xp">],</span> <span class="xnx">FILTER_VALIDATE_IP</span><span class="xp">,</span> <span class="xnx">FILTER_FLAG_IPV4</span><span class="xp">)</span> <span class="xp">)</span> <span class="xp">{</span>
+    <span class="xnv">$Hostname</span> <span class="xo">=</span> <span class="xnb">gethostbyaddr</span><span class="xp">(</span><span class="xnv">$_GET</span><span class="xp">[</span><span class="xs2">"IP"</span><span class="xp">]);</span>
+    <span class="xk">echo</span> <span class="xnb">htmlspecialchars</span><span class="xp">(</span><span class="xnv">$Hostname</span><span class="xp">,</span> <span class="xnx">ENT_QUOTES</span><span class="xp">,</span> <span class="xs1">'UTF-8'</span><span class="xp">);</span>
+  <span class="xp">}</span>
+<span class="xcp">?&gt;</span>
+</code></pre>
+<p>In short, what we're doing here is getting the GET request parameter <code>IP</code> and validating it to be certain it is an IP address. If it passes that validation, then we're just returning the result of resolving that IP address using the <code>gethostbyaddr</code> <a href="http://php.net/manual/en/function.gethostbyaddr.php">PHP function</a>.</p>
+<p>With the filter in place and the new <code>nslookup.php</code> page in place, we're ready to try out our new pivot. Head over to Squert and find an event and click on an IP address and you'll see the <em>NsLookup</em> option now. Click that and your new <code>nslookup.php</code> page will open in a new tab. If the address can be translated, it'll show you the hostname!</p>
+<h2>Squert nslookup Result</h2>
+<p><img loading="lazy" src="../../../notes/images/Squert_NsLookup_Output.png" alt="Squert NsLookup" /></p>
+</div></article><footer><a href="https://github.com/maravedi">GitHub</a><a rel="me" href="https://infosec.exchange/@maravedi">Mastodon</a></footer></main>
+</body>
+</html>
