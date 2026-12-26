@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" class="field">
+<head>
+<meta charset="utf-8">
+<title>Why Windows PowerShell 5.1 lost its built-in commands</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="It worked until PowerShell 7 started the script that started 5.1.">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../notes.css">
+<script src="../../site.js"></script>
+</head>
+<body>
+<main><nav aria-label="Main"><a href="../../index.html#top">David</a><button type="button" class="mode"><span class="to-light">Light mode</span><span class="to-dark">Dark mode</span></button><a href="../../index.html#work">Work</a><a href="../index.html">Notes</a><a href="../../index.html#how">How I work</a><a href="../../index.html#about">About</a></nav><article class="note"><div class="pic"><svg viewBox="0 0 360 220" aria-hidden="true"><path class="l" d="M12 84h200M12 136h200"/><path class="l f" d="M26 96h28v28h-28z"/><path class="l f" d="M74 96h28v28h-28z"/><path class="l f" d="M122 96h28v28h-28z"/><path class="l f" d="M170 96h28v28h-28z"/><path class="l f" d="M212 52h56v116h-56z"/><path class="l" d="M230 78v64M240 78v64M250 78v64"/><path class="a" d="M268 110h32M292 102l8 8-8 8"/><path class="a" d="M308 86v48M318 86v48M328 86v48M338 86v48M302 128l42-36"/></svg></div><h1>Why Windows PowerShell 5.1 lost its built-in commands</h1><p class="when">Dec 26, 2026</p><div class="text"><p>I had a Python script that started Windows PowerShell 5.1 to do one job. It failed when I ran it from PowerShell 7, and the error it gave me pointed at the wrong thing.</p>
+<p>All the script reported was that the PowerShell step had failed, so it looked like a problem with the service it was calling. The real message, which looks like this, was in the output that the script threw away:</p>
+<pre tabindex="0"><code>The 'Get-AuthenticodeSignature' command was found in the module
+'Microsoft.PowerShell.Security', but the module could not be loaded.
+</code></pre>
+<p>That command is built into Windows PowerShell. You may also see an error about type data, which ends with &quot;The member AuditToString is already present.&quot;</p>
+<h2>What was going on</h2>
+<p>PowerShell finds its modules through an environment variable called <code>PSModulePath</code>, which is a list of folders. PowerShell 7 puts its own folders at the front of that list. Windows PowerShell 5.1 can't use the PowerShell 7 versions of some built-in modules, so it needs its own folders to come first.</p>
+<p>If you start 5.1 directly from PowerShell 7, that's handled for you. PowerShell 7 takes its folders back out of the list. However, it only does that when it starts 5.1 itself. I had Python in the middle:</p>
+<pre tabindex="0"><code>PowerShell 7 -&gt; Python -&gt; Windows PowerShell 5.1
+</code></pre>
+<p>Python passed the list along without changing it. So 5.1 looked in the PowerShell 7 folders first, found the wrong copy of the security module, and couldn't load it. Every command in that module stopped working. The same thing can happen with <code>cmd.exe</code> in the middle, and <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath">Microsoft's page on PSModulePath</a> covers both.</p>
+<p>To check for it, have your script run this in 5.1 and look for any folders that belong to PowerShell 7:</p>
+<pre tabindex="0"><code><span class="xnv">$env:PSModulePath</span> <span class="xn">-split</span> <span class="xs1">';'</span>
+</code></pre>
+<h2>What fixed it</h2>
+<p>My script now takes the PowerShell 7 folders out of the list before it starts 5.1. Microsoft suggests something simpler, which is to leave the variable out completely. Then 5.1 builds its own list when it starts:</p>
+<pre tabindex="0"><code><span class="xkn">import</span><span class="xw"> </span><span class="xnn">os</span>
+<span class="xkn">import</span><span class="xw"> </span><span class="xnn">subprocess</span>
+
+<span class="xk">def</span><span class="xw"> </span><span class="xnf">env_for_windows_powershell</span><span class="xp">():</span>
+    <span class="xk">return</span> <span class="xp">{</span>
+        <span class="xn">name</span><span class="xp">:</span> <span class="xn">value</span>
+        <span class="xk">for</span> <span class="xn">name</span><span class="xp">,</span> <span class="xn">value</span> <span class="xow">in</span> <span class="xn">os</span><span class="xo">.</span><span class="xn">environ</span><span class="xo">.</span><span class="xn">items</span><span class="xp">()</span>
+        <span class="xk">if</span> <span class="xn">name</span><span class="xo">.</span><span class="xn">upper</span><span class="xp">()</span> <span class="xo">!=</span> <span class="xs2">"PSMODULEPATH"</span>
+    <span class="xp">}</span>
+
+<span class="xn">subprocess</span><span class="xo">.</span><span class="xn">run</span><span class="xp">(</span>
+    <span class="xp">[</span><span class="xs2">"powershell.exe"</span><span class="xp">,</span> <span class="xs2">"-NoProfile"</span><span class="xp">,</span> <span class="xs2">"-File"</span><span class="xp">,</span> <span class="xs2">"report.ps1"</span><span class="xp">],</span>
+    <span class="xn">env</span><span class="xo">=</span><span class="xn">env_for_windows_powershell</span><span class="xp">(),</span>
+    <span class="xn">check</span><span class="xo">=</span><span class="xkc">True</span><span class="xp">,</span>
+<span class="xp">)</span>
+</code></pre>
+<p>Watch out for the <code>upper()</code> part. On Windows, Python stores the names of environment variables in capital letters. <code>os.environ</code> ignores case when you look one up, but a copy of it doesn't. If you look for <code>PSModulePath</code> in a copy, you won't find it, and nothing changes. You don't get an error either.</p>
+<p>The script also logs the real PowerShell error now. If it had done that from the start, the message would have named the module right away.</p>
+<h2>What I'd do next time</h2>
+<ul>
+<li>Keep the error output from anything your script starts. &quot;It failed&quot; isn't enough to go on.</li>
+<li>When a built-in command goes missing, check <code>PSModulePath</code> before you blame the command.</li>
+<li>Decide what environment a child process gets. Don't just pass along whatever you were started with.</li>
+<li>Test the fix the way the script really runs. This problem needs another program between the two versions of PowerShell.</li>
+</ul>
+</div></article><footer><a href="https://github.com/maravedi">GitHub</a><a rel="me" href="https://infosec.exchange/@maravedi">Mastodon</a></footer></main>
+</body>
+</html>
